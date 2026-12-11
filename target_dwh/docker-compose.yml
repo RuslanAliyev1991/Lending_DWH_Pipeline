@@ -1,0 +1,34 @@
+services:  
+  postgres_dwh_service:
+    image: ${POSTGRES_IMAGE}
+    container_name: postgres_dwh_container
+    # extra_hosts:
+    #   - "source.local:host-gateway"
+    environment: 
+      POSTGRES_DB: ${POSTGRES_SOURCE_DB} 
+      POSTGRES_USER: ${POSTGRES_SOURCE_USER} 
+      POSTGRES_PASSWORD: ${POSTGRES_SOURCE_PASSWORD}
+    env_file: .env
+    ports:
+      - "5434:5432"
+    volumes:
+      - target_pg_data:/var/lib/postgresql/data
+      - ./sql/init-source.sql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SOURCE_USER} -d ${POSTGRES_SOURCE_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - network_Lending_DWH
+    restart: always
+  
+
+volumes:
+  target_pg_data:
+    name: Lending_DWH_project_target_dwh_Data
+
+networks:
+  network_Lending_DWH:
+    name: network_Lending_DWH_project
+    external: true
