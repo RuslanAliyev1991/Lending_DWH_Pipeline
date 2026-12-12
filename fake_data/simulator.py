@@ -34,10 +34,8 @@ try:
 except AttributeError:          # köhnə Faker versiyasında az_AZ yoxdursa
     fake = Faker()
 
-CITIES = ["Bakı", "Sumqayıt", "Gəncə", "Lənkəran", "Mingəçevir", "Şəki", "Quba", "Şirvan"]
-WORKPLACES = ["Dövlət qulluğu", "Özəl sektor", "Fərdi sahibkar", "Kənd təsərrüfatı","Tikinti", "Ticarət", "Təhsil", "Səhiyyə"]
+WORKPLACES = ["Dövlət qulluğu", "Özəl sektor", "Fərdi sahibkar", "Kənd təsərrüfatı", "Tikinti", "Ticarət", "Təhsil", "Səhiyyə"]
 PHONE_PREFIXES = ["50", "51", "55", "70", "77", "99"]
-
 
 # ---------- köməkçi funksiyalar ----------
 
@@ -74,14 +72,14 @@ def connect():
 
 # ---------- 1. yeni müştərilər ----------
 
-def new_customers(cur, n: int) -> int:
+def new_customers(cur, n: int, city_ids: list[int]) -> int:
     inserted = 0
     for _ in range(n):
         cur.execute(
             """
             INSERT INTO customers
                 (pin_code, id_card, full_name, birth_date, phone,
-                 city, home_address, workplace, monthly_income)
+                 city_id, home_address, workplace, monthly_income)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT DO NOTHING          -- təsadüfən eyni FİN/vəsiqə düşsə, keç
             """,
@@ -91,7 +89,7 @@ def new_customers(cur, n: int) -> int:
                 fake.name(),
                 fake.date_of_birth(minimum_age=20, maximum_age=70),
                 gen_phone(),
-                random.choice(CITIES),
+                random.choice(city_ids),        # cities cədvəlindən mövcud id
                 fake.street_address(),
                 random.choice(WORKPLACES),
                 gen_income(),
@@ -105,8 +103,9 @@ def new_customers(cur, n: int) -> int:
 
 # Hansı sütun dəyişəndə hansı dəyər yaradılır.
 # Sütun adları sabit siyahıdan gəldiyi üçün f-string-də SQL injection riski yoxdur.
+# city_id burada yoxdur: ona cities cədvəlindən gələn id-lər lazımdır,
+# ona görə update_customers funksiyasının içində əlavə olunur.
 CUSTOMER_CHANGES = {
-    "city": lambda: random.choice(CITIES),
     "home_address": lambda: fake.street_address(),
     "phone": gen_phone,
     "workplace": lambda: random.choice(WORKPLACES),
@@ -115,12 +114,14 @@ CUSTOMER_CHANGES = {
 }
 
 
-def update_customers(cur, n: int) -> int:
+def update_customers(cur, n: int, city_ids: list[int]) -> int:
+    changes = dict(CUSTOMER_CHANGES, city_id=lambda: random.choice(city_ids))
+
     cur.execute("SELECT id FROM customers ORDER BY random() LIMIT %s", (n,))
     ids = [row[0] for row in cur.fetchall()]
     for customer_id in ids:
-        column = random.choice(list(CUSTOMER_CHANGES))
-        value = CUSTOMER_CHANGES[column]()
+        column = random.choice(list(changes))
+        value = changes[column]()
         cur.execute(
             f"UPDATE customers SET {column} = %s, updated_at = now() WHERE id = %s",
             (value, customer_id),
@@ -257,9 +258,14 @@ def run_once(conn) -> dict:
     # xəta olsa hamısı geri qaytarılır (rollback), olmasa commit olunur.
     with conn:
         with conn.cursor() as cur:
+            cur.execute("SELECT id FROM cities")
+            city_ids = [row[0] for row in cur.fetchall()]
+            if not city_ids:
+                raise RuntimeError("cities cədvəli boşdur, əvvəlcə INSERT-ləri işlət")
+
             stats = {
-                "new_customers": new_customers(cur, random.randint(5, 20)),
-                "updated_customers": update_customers(cur, random.randint(1, 5)),
+                "new_customers": new_customers(cur, random.randint(5, 20), city_ids),
+                "updated_customers": update_customers(cur, random.randint(1, 5), city_ids),
                 "new_loans": new_loans(cur, random.randint(3, 10)),
                 "payments": make_payments(cur, random.randint(5, 25)),
             }
