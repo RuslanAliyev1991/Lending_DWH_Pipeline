@@ -61,13 +61,15 @@ def gen_income() -> Decimal:
 
 
 def connect():
-    return psycopg2.connect(
-        host=os.getenv("OLTP_HOST", "localhost"),
-        port=int(os.getenv("OLTP_PORT", "5432")),
-        dbname=os.getenv("OLTP_DB", "oltp"),
-        user=os.getenv("OLTP_USER", "postgres"),
-        password=os.getenv("OLTP_PASSWORD", "postgres"),
-    )
+    # return psycopg2.connect(
+    #     host=os.getenv("OLTP_HOST", "localhost"),
+    #     port=int(os.getenv("OLTP_PORT", "5432")),
+    #     dbname=os.getenv("OLTP_DB", "oltp"),
+    #     user=os.getenv("OLTP_USER", "postgres"),
+    #     password=os.getenv("OLTP_PASSWORD", "postgres"),
+    # )
+    return psycopg2.connect(os.getenv("OLTP_DSN", None))
+    
 
 
 # ---------- 1. yeni müştərilər ----------
@@ -275,9 +277,8 @@ def run_once(conn) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description="lending-dwh OLTP simulyatoru")
-    parser.add_argument("--runs", type=int, default=1, help="neçə dövr işləsin")
+    parser.add_argument("--runs", type=int, default=int(os.getenv("RUN_COUNT", "1")), help="neçə dövr işləsin")
     args = parser.parse_args()
-
     conn = connect()
     try:
         for i in range(1, args.runs + 1):

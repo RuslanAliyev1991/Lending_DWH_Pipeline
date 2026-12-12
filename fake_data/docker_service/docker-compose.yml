@@ -1,0 +1,16 @@
+services:  
+  simulator_service:
+    build: .
+    image: my_python_simulator
+    container_name: simulator_container
+    environment:
+      OLTP_DSN: ${OLTP_DSN}
+      RUN_COUNT: "10"
+    networks:
+      - network_Lending_DWH
+    restart: "no"
+
+networks:
+  network_Lending_DWH:
+    name: network_Lending_DWH_project
+    external: true
