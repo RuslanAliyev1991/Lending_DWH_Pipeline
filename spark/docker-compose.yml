@@ -2,6 +2,11 @@ services:
   spark-master:
     image: ${SPARK_IMAGE}
     container_name: spark-master
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 0.5g
     # extra_hosts:
     #   - "source.local:host-gateway"
     #   - "minio.local:host-gateway"
@@ -24,16 +29,23 @@ services:
   spark-worker-1:
     image: ${SPARK_IMAGE}
     container_name: spark-worker-1
+    environment:
+      - SPARK_WORKER_CORES=3        # executor-lara paylanacaq nuve
+      - SPARK_WORKER_MEMORY=3g      # executor-lara paylanacaq RAM
+      - SPARK_NO_DAEMONIZE=true
+      # - PYSPARK_PYTHON=python3
+      # - PYSPARK_DRIVER_PYTHON=python3
+      - PYSPARK_PYTHON=/opt/conda/envs/py311/bin/python
+    deploy:
+      resources:
+        limits:
+          cpus: "3"
+          memory: 5g
     # extra_hosts:
     #   - "source.local:host-gateway"
     #   - "minio.local:host-gateway"
     depends_on:
       - spark-master
-    environment:
-      - SPARK_NO_DAEMONIZE=true
-      # - PYSPARK_PYTHON=python3
-      # - PYSPARK_DRIVER_PYTHON=python3
-      - PYSPARK_PYTHON=/opt/conda/envs/py311/bin/python
     command: ["/opt/spark/sbin/start-worker.sh", "spark://spark-master:7077"]
     ports:
       - "8082:8081"
@@ -46,16 +58,23 @@ services:
   spark-worker-2:
     image: ${SPARK_IMAGE}
     container_name: spark-worker-2
+    environment:
+      - SPARK_WORKER_CORES=3        # executor-lara paylanacaq nuve
+      - SPARK_WORKER_MEMORY=3g      # executor-lara paylanacaq RAM
+      - SPARK_NO_DAEMONIZE=true
+      # - PYSPARK_PYTHON=python3
+      # - PYSPARK_DRIVER_PYTHON=python3
+      - PYSPARK_PYTHON=/opt/conda/envs/py311/bin/python
+    deploy:
+      resources:
+        limits:
+          cpus: "3"
+          memory: 5g
     # extra_hosts:
     #   - "source.local:host-gateway"
     #   - "minio.local:host-gateway"
     depends_on:
       - spark-master
-    environment:
-      - SPARK_NO_DAEMONIZE=true
-      # - PYSPARK_PYTHON=python3
-      # - PYSPARK_DRIVER_PYTHON=python3
-      - PYSPARK_PYTHON=/opt/conda/envs/py311/bin/python
     command: ["/opt/spark/sbin/start-worker.sh", "spark://spark-master:7077"]
     ports:
       - "8083:8081"

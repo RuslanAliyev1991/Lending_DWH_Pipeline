@@ -2,6 +2,11 @@ services:
   postgres_oltp_service:
     image: ${POSTGRES_IMAGE}
     container_name: postgres_oltp_container
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 1g
     # extra_hosts:
     #   - "source.local:host-gateway"
     environment: 

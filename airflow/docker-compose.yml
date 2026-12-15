@@ -84,6 +84,11 @@ services:
     <<: *airflow_common
     command: scheduler
     container_name: airflow-scheduler
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
     environment:
       - TZ=Asia/Baku
     depends_on:

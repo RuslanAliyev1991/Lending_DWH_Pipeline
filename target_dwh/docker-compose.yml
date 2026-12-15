@@ -2,6 +2,11 @@ services:
   postgres_dwh_service:
     image: ${POSTGRES_IMAGE}
     container_name: postgres_dwh_container
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1g
     # extra_hosts:
     #   - "source.local:host-gateway"
     environment: 
