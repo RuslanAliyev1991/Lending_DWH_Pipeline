@@ -22,7 +22,7 @@ services:
     volumes:
       #- ./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - spark_data:/spark-events
-      - ./app:/opt/spark/app
+      #- ./app:/opt/spark/app
     networks:
       - network_Lending_DWH
 

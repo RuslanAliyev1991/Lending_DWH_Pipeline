@@ -3,18 +3,17 @@ from pyspark.sql import SparkSession
 import os
 
 JARS_DIR = "/opt/airflow/spark_app/jar_files/jars"
+EXECUTOR_JARS = "/opt/spark/app/jar_files/jars"
+DRIVER_JARS   = "/opt/airflow/spark_app/jar_files/jars"
+
+# spark.jars jar fayllarini drivere tanitmaqla yanasi hemde sebeke uzerinden onlari worker daxilindeki executorlara oturur (JVM prosesleri ucun bu lazimdir). Ama bu halda fayllar dasinmali olur ve proses yubanir lakin driver ve executorlar ucun extraClassPath istifade etdikde, driver jarlari yene gorur ustegel executorlarda jar fayllarini worker containerden goturmus olur (sadece jar fayllarinin yolunu workerlere tanidiriq (bind mount)). Bele olan halda artiq jar fayllari sebeke uzerinden dasinmir.
 
 def create_spark_session(app_name):
-    spark = SparkSession.builder \
-        .appName(app_name) \
-        .master("spark://spark-master:7077") \
-        .config("spark.jars", ",".join([
-            f"{JARS_DIR}/org.postgresql_postgresql-42.6.0.jar",
-            f"{JARS_DIR}/org.apache.hadoop_hadoop-aws-3.3.4.jar",
-            f"{JARS_DIR}/com.amazonaws_aws-java-sdk-bundle-1.12.262.jar",
-            f"{JARS_DIR}/io.delta_delta-spark_2.12-3.2.0.jar",
-            f"{JARS_DIR}/io.delta_delta-storage-3.2.0.jar"
-        ]))\
+    spark = (SparkSession.builder
+        .appName(app_name)
+        .master("spark://spark-master:7077")
+        .config("spark.driver.extraClassPath",   f"{DRIVER_JARS}/*")
+        .config("spark.executor.extraClassPath", f"{EXECUTOR_JARS}/*")
         .config("spark.driver.memory", "1g")         # driver yalniz idare edir
         .config("spark.executor.cores", "1")          # bir executor = 1 slot
         .config("spark.executor.memory", "1g")        # bir executor = 1 GB
@@ -22,7 +21,7 @@ def create_spark_session(app_name):
         .config("spark.sql.shuffle.partitions", "8")  # default 200-dur
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
-        .getOrCreate()
+        .getOrCreate())
 
     hconf = spark.sparkContext._jsc.hadoopConfiguration()
     #hconf.set("fs.s3a.endpoint", "http://minio.local:9000")
