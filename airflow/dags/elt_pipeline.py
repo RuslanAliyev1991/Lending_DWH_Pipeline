@@ -15,8 +15,8 @@ default_args = {
 }
 with DAG(
     dag_id="my_elt_pipeline_Lending",
-    start_date= pendulum.datetime(2026, 12, 18, tz=local_tz),
-    schedule_interval='16 11 * * *',
+    start_date= pendulum.datetime(2026, 12, 20, tz=local_tz),
+    schedule_interval='30 0 * * *',
     is_paused_upon_creation=True,
     catchup= False,
     default_args = default_args,

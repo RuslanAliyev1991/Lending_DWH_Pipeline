@@ -1,3 +1,5 @@
+ALTER DATABASE source_oltp_db SET timezone TO 'Asia/Baku';
+
 CREATE TABLE cities (
     id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     city_name    VARCHAR(50)  NOT NULL UNIQUE,

@@ -10,7 +10,7 @@ if [ $status = "up" ]; then
 	echo "containers up..."
 	docker compose -f ./airflow/docker-compose.yml up -d
 	docker compose -f ./source_oltp/docker-compose.yml up -d --wait
-	docker compose -f ./fake_data/docker_service/docker-compose.yml up -d --build
+	#docker compose -f ./fake_data/docker_service/docker-compose.yml up -d --build
 	docker compose -f ./target_dwh/docker-compose.yml up -d
 	docker compose -f ./spark/docker-compose.yml up -d
 	docker compose -f ./minio/docker-compose.yml up -d
@@ -21,7 +21,7 @@ if [ $status = "up" ]; then
 elif [ $status = "down" ]; then
 	echo "containers down..."
 	docker compose -f ./airflow/docker-compose.yml down
-	docker compose -f ./fake_data/docker_service/docker-compose.yml down
+	#docker compose -f ./fake_data/docker_service/docker-compose.yml down
 	docker compose -f ./source_oltp/docker-compose.yml down
 	docker compose -f ./target_dwh/docker-compose.yml down
 	docker compose -f ./spark/docker-compose.yml down
@@ -34,7 +34,7 @@ elif [ $status = "down" ]; then
 else
     echo "containers down -v..."
 	docker compose -f ./airflow/docker-compose.yml down -v
-	docker compose -f ./fake_data/docker_service/docker-compose.yml down -v
+	#docker compose -f ./fake_data/docker_service/docker-compose.yml down -v
 	docker compose -f ./source_oltp/docker-compose.yml down -v
 	docker compose -f ./target_dwh/docker-compose.yml down -v
 	docker compose -f ./spark/docker-compose.yml down -v

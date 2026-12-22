@@ -21,6 +21,9 @@ def create_spark_session(app_name):
         .config("spark.sql.shuffle.partitions", "8")  # default 200-dur
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .config("spark.sql.session.timeZone", "Asia/Baku")
+        .config("spark.driver.extraJavaOptions",   "-Duser.timezone=Asia/Baku")
+        .config("spark.executor.extraJavaOptions", "-Duser.timezone=Asia/Baku")
         .getOrCreate())
 
     hconf = spark.sparkContext._jsc.hadoopConfiguration()

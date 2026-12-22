@@ -1,3 +1,5 @@
+ALTER DATABASE target_dwh_db SET timezone TO 'Asia/Baku';
+
 -- SCD Type-1
 CREATE TABLE dim_branch (
     branch_sk    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

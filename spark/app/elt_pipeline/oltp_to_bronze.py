@@ -9,8 +9,8 @@ from delta.tables import DeltaTable
 parser = argparse.ArgumentParser()
 parser.add_argument("--processing_date")
 args = parser.parse_args()
-start = datetime.strptime(args.processing_date.split(" ")[0], "%Y-%m-%d")
-end = start + timedelta(days=1)
+start = args.processing_date.split(" ")[0] # bu bize string qaytarir
+end = datetime.strptime(start, "%Y-%m-%d") + timedelta(days=1)
 
 
 JDBC_URL = f"jdbc:postgresql://postgres_oltp_service:5432/{os.getenv('OLTP_DB')}"
@@ -28,7 +28,7 @@ def readPostgresTable(sql):
         .load()
     )
 
-def incremental_or_full_load(table_name, date_column, bronze_path):
+def incremental_or_full_load_bronze(table_name, date_column, bronze_path):
     if DeltaTable.isDeltaTable(spark, bronze_path):
         sql=f"SELECT * FROM {table_name} WHERE {date_column} >= '{start}' and {date_column} < '{end}'"
         # 2026-12-11=2026-12-11 00:00:00
@@ -43,13 +43,13 @@ def incremental_or_full_load(table_name, date_column, bronze_path):
     df.write.partitionBy("load_date").format("delta").mode("append").save(bronze_path)
     print(f"{table_name} ugurla icra olundu!")
 
-incremental_or_full_load("customers", "updated_at", "s3a://bronze/customers")
-incremental_or_full_load("loans", "updated_at", "s3a://bronze/loans")
-incremental_or_full_load("payments", "created_at", "s3a://bronze/payments")
-incremental_or_full_load("branches", "updated_at", "s3a://bronze/branches")
-incremental_or_full_load("cities", "updated_at", "s3a://bronze/cities")
-incremental_or_full_load("loan_product_categories", "updated_at", "s3a://bronze/loan_product_categories")
-incremental_or_full_load("loan_products", "updated_at", "s3a://bronze/loan_products")
+incremental_or_full_load_bronze("customers", "updated_at", "s3a://bronze/customers")
+incremental_or_full_load_bronze("loans", "updated_at", "s3a://bronze/loans")
+incremental_or_full_load_bronze("payments", "created_at", "s3a://bronze/payments")
+incremental_or_full_load_bronze("branches", "updated_at", "s3a://bronze/branches")
+incremental_or_full_load_bronze("cities", "updated_at", "s3a://bronze/cities")
+incremental_or_full_load_bronze("loan_product_categories", "updated_at", "s3a://bronze/loan_product_categories")
+incremental_or_full_load_bronze("loan_products", "updated_at", "s3a://bronze/loan_products")
 
         
 
